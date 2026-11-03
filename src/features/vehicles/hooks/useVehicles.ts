@@ -173,6 +173,26 @@ export function useMyVehicleSummary(assetId: number | null) {
   });
 }
 
+/** Employee app: service history of my vehicle. */
+export function useMyServiceRecords(assetId: number | null) {
+  return useQuery({
+    queryKey: queryKeys.vehicles.myServiceRecords(assetId ?? 0),
+    queryFn: () => vehicleService.listMyServiceRecords(assetId!),
+    enabled: assetId !== null && assetId > 0,
+    staleTime: 30_000,
+  });
+}
+
+/** Employee app: odometer history of my vehicle, 10 per page. */
+export function useMyOdometerReadings(assetId: number | null, page: number) {
+  return useQuery({
+    queryKey: queryKeys.vehicles.myOdometer(assetId ?? 0, page),
+    queryFn: () => vehicleService.listMyOdometerReadings(assetId!, page),
+    enabled: assetId !== null && assetId > 0,
+    placeholderData: (prev) => prev,
+  });
+}
+
 /** Employee app */
 export function useReportMyOdometer() {
   const queryClient = useQueryClient();
@@ -182,6 +202,7 @@ export function useReportMyOdometer() {
       vehicleService.reportMyOdometer(assignmentId, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.assets.mine });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.mine });
       toast.success('Odometer saved — thank you');
     },
     onError: (err) => handleError(err),

@@ -171,6 +171,8 @@ export const API_ENDPOINTS = {
     LIST: `${V1}/employee/assets`,
     ODOMETER: (assignmentId: string | number) => `${V1}/employee/assets/${assignmentId}/odometer-readings`,
     VEHICLE_SUMMARY: (assetId: string | number) => `${V1}/employee/assets/vehicles/${assetId}/summary`,
+    VEHICLE_SERVICE_RECORDS: (assetId: string | number) => `${V1}/employee/assets/vehicles/${assetId}/service-records`,
+    VEHICLE_ODOMETER: (assetId: string | number) => `${V1}/employee/assets/vehicles/${assetId}/odometer-readings`,
     ACKNOWLEDGE: (assignmentId: string | number) => `${V1}/employee/assets/${assignmentId}/acknowledge`,
     IMAGE: (assignmentId: string | number, imageId: string | number) =>
       `${V1}/employee/assets/${assignmentId}/images/${imageId}`,

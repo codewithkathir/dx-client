@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, CircleCheck, Clock, PackageCheck } from 'lucide-react';
+import Link from 'next/link';
+import { Car, ChevronRight, CircleCheck, Clock, PackageCheck } from 'lucide-react';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorPanel } from '@/components/feedback/ErrorPanel';
@@ -9,6 +10,7 @@ import { BottomSheet } from '@/components/mobile/BottomSheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { USER_ROUTES } from '@/constants/routes.constants';
 import { AssetIcon } from '@/features/assets/components/AssetIcon';
 import { AssetPhotos } from '@/features/assets/components/AssetPhotos';
 import { AssetThumb } from '@/features/assets/components/AssetThumb';
@@ -16,7 +18,6 @@ import { ASSET_CATEGORY_LABELS, ASSET_CONDITION_LABELS } from '@/features/assets
 import { useAcknowledgeAsset, useMyAssets } from '@/features/assets/hooks/useAssets';
 import { shortDate } from '@/features/expenses/utils/claim.utils';
 import { formatExpenseDate } from '@/features/expenses/utils/expense.utils';
-import { MyOdometerForm } from '@/features/vehicles/components/MyOdometerForm';
 import { cn } from '@/lib/utils';
 import { API_ENDPOINTS } from '@/services/endpoints';
 import type { MyAsset } from '@/types/asset.types';
@@ -150,7 +151,12 @@ function AssetSheet({ asset, onClose }: { asset: MyAsset | null; onClose: () => 
         </div>
       ) : null}
 
-      {asset.category === 'vehicle' && !asset.returnedDate && !needsConfirm ? <MyOdometerForm asset={asset} /> : null}
+      {asset.category === 'vehicle' && !asset.returnedDate && !needsConfirm ? (
+        <Button size="lg" className="h-12 w-full text-[15px]" render={<Link href={USER_ROUTES.MY_VEHICLE(asset.assignmentId)} />}>
+          <Car className="size-5" />
+          Manage vehicle
+        </Button>
+      ) : null}
 
       {needsConfirm ? (
         <Button

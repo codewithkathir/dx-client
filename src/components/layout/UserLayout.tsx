@@ -22,7 +22,7 @@ const TABS = [
 
 /** Pushed screens (new / detail / edit) bring their own header and action bar instead of the tabs. */
 function isPushedScreen(pathname: string): boolean {
-  return pathname.startsWith(`${USER_ROUTES.EXPENSES}/`);
+  return pathname.startsWith(`${USER_ROUTES.EXPENSES}/`) || pathname.startsWith(`${USER_ROUTES.ASSETS}/`);
 }
 
 interface UserLayoutProps {

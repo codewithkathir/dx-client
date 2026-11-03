@@ -28,6 +28,7 @@ export const USER_ROUTES = {
   EXPENSE_DETAIL: (id: number) => `/app/expenses/${id}`,
   EXPENSE_EDIT: (id: number) => `/app/expenses/${id}/edit`,
   ASSETS: '/app/assets',
+  MY_VEHICLE: (assignmentId: number) => `/app/assets/vehicles/${assignmentId}`,
   ACCOUNT: '/app/account',
   PROFILE: '/app/profile',
   LOGIN: '/login',

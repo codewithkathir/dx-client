@@ -81,7 +81,10 @@ export const queryKeys = {
     serviceTypes: (filters?: ServiceTypeListFilters) => ['vehicles', 'service-types', filters] as const,
     expenses: (assetId: number, filters?: VehicleExpenseFilters) => ['vehicles', assetId, 'expenses', filters] as const,
     expenseSummary: (assetId: number) => ['vehicles', assetId, 'expenses', 'summary'] as const,
+    mine: ['vehicles', 'mine'] as const,
     mySummary: (assetId: number) => ['vehicles', 'mine', assetId] as const,
+    myServiceRecords: (assetId: number) => ['vehicles', 'mine', assetId, 'service-records'] as const,
+    myOdometer: (assetId: number, page: number) => ['vehicles', 'mine', assetId, 'odometer', page] as const,
   },
   employeeAccounts: {
     all: ['employee-accounts'] as const,

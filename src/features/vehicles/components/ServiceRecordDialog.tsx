@@ -116,6 +116,11 @@ function ServiceRecordInner({ vehicle, lastReading, record, isSubmitting, onSubm
                   </option>
                 ))}
               </Select>
+              {types && types.items.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  No service types for this asset yet. Add them under Vehicles → Service types.
+                </p>
+              ) : null}
             </FormField>
             <FormField label="Date done / issued" htmlFor={`${formId}-start`} required error={errors.startDate?.message}>
               <Controller

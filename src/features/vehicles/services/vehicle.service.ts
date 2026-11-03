@@ -90,6 +90,14 @@ class VehicleService extends BaseService {
     return this.get<EmployeeVehicleSummary>(API_ENDPOINTS.EMPLOYEE_ASSETS.VEHICLE_SUMMARY(assetId));
   }
 
+  listMyServiceRecords(assetId: number): Promise<ServiceRecordListResult> {
+    return this.getPaginated(API_ENDPOINTS.EMPLOYEE_ASSETS.VEHICLE_SERVICE_RECORDS(assetId), { params: { page: 1, limit: 100 } });
+  }
+
+  listMyOdometerReadings(assetId: number, page: number): Promise<OdometerReadingListResult> {
+    return this.getPaginated(API_ENDPOINTS.EMPLOYEE_ASSETS.VEHICLE_ODOMETER(assetId), { params: { page, limit: 10 } });
+  }
+
   reportMyOdometer(assignmentId: number, payload: MyOdometerPayload): Promise<LatestOdometer | null> {
     return this.post<LatestOdometer | null>(API_ENDPOINTS.EMPLOYEE_ASSETS.ODOMETER(assignmentId), payload);
   }
