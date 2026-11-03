@@ -10,11 +10,11 @@ import { USER_ROUTES } from '@/constants/routes.constants';
 import { ClaimForm } from '@/features/expenses/components/mobile/ClaimForm';
 import { useClaimLabels } from '@/features/expenses/hooks/useClaimLabels';
 import { useExpenseMutations } from '@/features/expenses/hooks/useExpenseMutations';
-import type { Expense } from '@/types/expense.types';
+import type { ClaimDefaults, Expense } from '@/types/expense.types';
 import { formatMoney } from '@/utils/money.utils';
 
 /** Design "MobileNewExpense" → "MobileSubmitted". */
-export function NewClaimContent() {
+export function NewClaimContent({ defaults }: { defaults?: ClaimDefaults }) {
   const { createExpense } = useExpenseMutations();
   const [submitted, setSubmitted] = useState<Expense | null>(null);
 
@@ -22,8 +22,13 @@ export function NewClaimContent() {
 
   return (
     <div className="flex flex-1 flex-col bg-card">
-      <MobileTopBar title="New expense" backHref={USER_ROUTES.HOME} className="border-b border-border" />
+      <MobileTopBar
+        title="New expense"
+        backHref={defaults?.assetId ? USER_ROUTES.ASSETS : USER_ROUTES.HOME}
+        className="border-b border-border"
+      />
       <ClaimForm
+        defaults={defaults}
         isSubmitting={createExpense.isPending}
         onSubmit={(payload, receipt) =>
           createExpense.mutate({ payload, supportFile: receipt }, { onSuccess: (claim) => setSubmitted(claim) })

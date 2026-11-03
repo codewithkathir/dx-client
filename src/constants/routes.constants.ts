@@ -25,6 +25,16 @@ export const USER_ROUTES = {
   HOME: '/app/home',
   EXPENSES: '/app/expenses',
   EXPENSE_NEW: '/app/expenses/new',
+  /** New claim pre-filled for a vehicle (and a job, e.g. oil change). */
+  EXPENSE_NEW_FOR_VEHICLE: (assetId: number, work?: { categoryId: number; subCategoryId: number; subSubCategoryId: number | null }) => {
+    const q = new URLSearchParams({ assetId: String(assetId) });
+    if (work) {
+      q.set('categoryId', String(work.categoryId));
+      q.set('subCategoryId', String(work.subCategoryId));
+      if (work.subSubCategoryId) q.set('subSubCategoryId', String(work.subSubCategoryId));
+    }
+    return `/app/expenses/new?${q.toString()}`;
+  },
   EXPENSE_DETAIL: (id: number) => `/app/expenses/${id}`,
   EXPENSE_EDIT: (id: number) => `/app/expenses/${id}/edit`,
   ASSETS: '/app/assets',

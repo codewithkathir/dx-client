@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
-import { Camera, CircleAlert, CircleCheck, FileText, Loader2 } from 'lucide-react';
+import { Camera, CircleAlert, CircleCheck, FileText, Loader2, Wrench } from 'lucide-react';
 
 import { FormField } from '@/components/forms/FormField';
 import { mobileButton } from '@/components/mobile/mobile.styles';
@@ -18,6 +18,7 @@ import {
   usePaymentMethodDropdown,
   useSubCategoryDropdown,
   useSubSubCategoryDropdown,
+  useVehicleWorkDropdown,
 } from '@/features/expenses/hooks/useExpenseQueries';
 import { useEmployeeProfile } from '@/features/auth/hooks/useEmployeeProfile';
 import { useMyAccount } from '@/features/employee-accounts/hooks/useEmployeeAccounts';
@@ -26,7 +27,7 @@ import { expenseFormSchema, type ExpenseFormValues } from '@/features/expenses/s
 import { formatExpenseDate, getTodayExpenseDate, supportFileLabel } from '@/features/expenses/utils/expense.utils';
 import { validateSupportFile } from '@/features/expenses/utils/support-file.utils';
 import { cn } from '@/lib/utils';
-import type { CreateExpensePayload, Expense } from '@/types/expense.types';
+import type { ClaimDefaults, CreateExpensePayload, Expense } from '@/types/expense.types';
 import { formatMoney } from '@/utils/money.utils';
 
 const RECEIPT_ACCEPT = `image/*,${ACCEPTED_SUPPORT_FILE_TYPES}`;
@@ -35,12 +36,14 @@ const INPUT = 'h-11 rounded-xl text-base';
 
 interface ClaimFormProps {
   expense?: Expense;
+  /** New claims only: pre-filled from a link. */
+  defaults?: ClaimDefaults;
   isSubmitting: boolean;
   onSubmit: (payload: CreateExpensePayload, receipt: File | null) => void;
 }
 
 /** Design "MobileNewExpense": receipt, big amount, category chips, details. Also used to edit a pending claim. */
-export function ClaimForm({ expense, isSubmitting, onSubmit }: ClaimFormProps) {
+export function ClaimForm({ expense, defaults, isSubmitting, onSubmit }: ClaimFormProps) {
   const formId = useId();
   const [receipt, setReceipt] = useState<File | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
@@ -61,24 +64,24 @@ export function ClaimForm({ expense, isSubmitting, onSubmit }: ClaimFormProps) {
 
   // Claims are dated the day they are submitted (same rule as the desktop form).
   const date = expense?.date ?? getTodayExpenseDate();
-  const { register, handleSubmit, setValue, setError, control, formState } = useForm<ExpenseFormValues>({
+  const { register, handleSubmit, setValue, setError, getValues, control, formState } = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
     defaultValues: {
       date,
       amount: expense?.amount ?? (undefined as unknown as number),
-      categoryId: expense?.categoryId ?? 0,
-      subCategoryId: expense?.subCategoryId ?? 0,
-      subSubCategoryId: expense?.subSubCategoryId ?? undefined,
+      categoryId: expense?.categoryId ?? defaults?.categoryId ?? 0,
+      subCategoryId: expense?.subCategoryId ?? defaults?.subCategoryId ?? 0,
+      subSubCategoryId: expense?.subSubCategoryId ?? defaults?.subSubCategoryId ?? undefined,
       description: expense?.description ?? '',
       paymentMethodId: expense?.paymentMethodId ?? 0,
-      assetId: expense?.assetId ?? null,
+      assetId: expense?.assetId ?? defaults?.assetId ?? null,
       odometerKm: expense?.odometerKm != null ? String(expense.odometerKm) : '',
     },
   });
   const { errors } = formState;
-  const [categoryId, subCategoryId, assetId] = useWatch({
+  const [categoryId, subCategoryId, subSubCategoryId, assetId] = useWatch({
     control,
-    name: ['categoryId', 'subCategoryId', 'assetId'],
+    name: ['categoryId', 'subCategoryId', 'subSubCategoryId', 'assetId'],
   });
   // Fuel, maintenance…: ask which of my vehicles, and its km.
   const isVehicleExpense = Boolean(categories.find((c) => c.id === categoryId)?.isVehicleExpense);
@@ -97,6 +100,29 @@ export function ClaimForm({ expense, isSubmitting, onSubmit }: ClaimFormProps) {
     categoryId > 0 ? categoryId : undefined,
     subCategoryId > 0 ? subCategoryId : undefined,
   );
+
+  // A pre-filled select (edit, or a link from My vehicle) mounts before its options load, so the
+  // browser shows "Select…"; put the form's value back once the options arrive.
+  useEffect(() => {
+    const v = getValues('subCategoryId');
+    if (v && subCategories.some((c) => c.id === v)) setValue('subCategoryId', v);
+  }, [subCategories, getValues, setValue]);
+  useEffect(() => {
+    const v = getValues('subSubCategoryId');
+    if (v && subSubCategories.some((c) => c.id === v)) setValue('subSubCategoryId', v);
+  }, [subSubCategories, getValues, setValue]);
+  useEffect(() => {
+    const v = getValues('assetId');
+    if (v && vehicleOptions.some((o) => o.id === v)) setValue('assetId', v);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run when the vehicles load, not on every render
+  }, [myVehicles, getValues, setValue]);
+
+  // Oil change, tyres…: once approved, the claim also goes into the vehicle's service history.
+  const { data: vehicleWork = [] } = useVehicleWorkDropdown();
+  const work = isVehicleExpense
+    ? (vehicleWork.find((w) => subSubCategoryId && w.subSubCategoryId === subSubCategoryId) ??
+      vehicleWork.find((w) => w.subCategoryId === subCategoryId && w.subSubCategoryId === null))
+    : undefined;
 
   const pickCategory = (id: number) => {
     if (id === categoryId) return;
@@ -358,6 +384,12 @@ export function ClaimForm({ expense, isSubmitting, onSubmit }: ClaimFormProps) {
                   {selectedVehicle.name}
                   {selectedVehicle.odometerKm != null ? ` · last reading ${selectedVehicle.odometerKm.toLocaleString('en-US')} km` : ''}
                 </p>
+                {work ? (
+                  <p className="flex items-start gap-2 rounded-xl bg-status-info px-3 py-2 text-[13px] text-status-info-ink">
+                    <Wrench className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    Once approved, this is added to {selectedVehicle.assetNo}&apos;s service history as {work.serviceTypeName}.
+                  </p>
+                ) : null}
                 {myVehicles.some((v) => v.id === selectedVehicle.id) ? <MyVehicleSpendPanel assetId={selectedVehicle.id} /> : null}
               </>
             ) : null}

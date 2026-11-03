@@ -4,12 +4,18 @@ import type {
   CategoryDropdownOption,
   DropdownOption,
   VehicleDropdownOption,
+  VehicleWorkOption,
   WhomDropdownOption,
 } from '@/types/expense.types';
 
 class DropdownService extends BaseService {
   listCategories(): Promise<CategoryDropdownOption[]> {
     return this.get<CategoryDropdownOption[]>(API_ENDPOINTS.DROPDOWNS.CATEGORIES);
+  }
+
+  /** Vehicle jobs (oil change…) and the category each is claimed under. */
+  listVehicleWork(): Promise<VehicleWorkOption[]> {
+    return this.get<VehicleWorkOption[]>(API_ENDPOINTS.DROPDOWNS.VEHICLE_WORK);
   }
 
   /** Vehicles currently assigned to the signed-in employee. */

@@ -47,6 +47,15 @@ export function useMyVehiclesDropdown(enabled: boolean) {
   });
 }
 
+/** Employee app: vehicle jobs (oil change…) and the category each is claimed under. */
+export function useVehicleWorkDropdown() {
+  return useQuery({
+    queryKey: queryKeys.dropdowns.vehicleWork,
+    queryFn: () => dropdownService.listVehicleWork(),
+    staleTime: 60_000,
+  });
+}
+
 export function useSubCategoryDropdown(categoryId: number | undefined) {
   return useQuery({
     queryKey: queryKeys.dropdowns.subCategories(categoryId),

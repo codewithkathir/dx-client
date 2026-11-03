@@ -74,6 +74,7 @@ export const API_ENDPOINTS = {
     PAYMENT_METHODS: `${V1}/employee/dropdowns/payment-methods`,
     WHOM: `${V1}/employee/dropdowns/whom`,
     MY_VEHICLES: `${V1}/employee/dropdowns/my-vehicles`,
+    VEHICLE_WORK: `${V1}/employee/dropdowns/vehicle-work`,
     COUNTRIES: `${V1}/employee/dropdowns/countries`,
   },
   CATEGORIES: {

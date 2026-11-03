@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { CalendarClock, Gauge, Plus, Receipt, Wrench } from 'lucide-react';
+import { CalendarClock, ChevronRight, Gauge, Plus, Receipt, Wrench } from 'lucide-react';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorPanel } from '@/components/feedback/ErrorPanel';
@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { USER_ROUTES } from '@/constants/routes.constants';
 import { useMyAssets } from '@/features/assets/hooks/useAssets';
+import { useVehicleWorkDropdown } from '@/features/expenses/hooks/useExpenseQueries';
 import { shortDate } from '@/features/expenses/utils/claim.utils';
 import { formatExpenseDate } from '@/features/expenses/utils/expense.utils';
 import { MyOdometerForm } from '@/features/vehicles/components/MyOdometerForm';
@@ -42,6 +43,54 @@ function Section({ title, icon: Icon, children }: { title: string; icon: typeof 
 
 const card = 'overflow-hidden rounded-[14px] border border-border bg-card';
 const row = 'flex items-start justify-between gap-3 px-4 py-3 not-first:border-t not-first:border-border';
+
+/** Oil change, tyres…: each opens a claim already filled in for this vehicle and job. */
+function VehicleWork({ assetId, disabled }: { assetId: number; disabled: boolean }) {
+  const { data: work = [], isLoading } = useVehicleWorkDropdown();
+  if (isLoading) return <Skeleton className="h-24 rounded-[14px]" />;
+  return (
+    <div className="flex flex-col gap-2">
+      {work.length > 0 ? (
+        <div className={card}>
+          {work.map((w) =>
+            disabled ? (
+              <div key={w.serviceTypeId} className={`${row} opacity-60`}>
+                <span className="text-[15px] font-medium">{w.serviceTypeName}</span>
+              </div>
+            ) : (
+              <Link
+                key={w.serviceTypeId}
+                href={USER_ROUTES.EXPENSE_NEW_FOR_VEHICLE(assetId, w)}
+                className={`${row} items-center hover:bg-muted/50`}
+              >
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-medium">{w.serviceTypeName}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{w.categoryPath}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+              </Link>
+            ),
+          )}
+        </div>
+      ) : (
+        <p className="px-1 text-sm text-muted-foreground">
+          Your administrator hasn&apos;t set up vehicle jobs yet. Use &quot;Other vehicle expense&quot; below.
+        </p>
+      )}
+      {disabled ? null : (
+        <Button
+          variant="outline"
+          size="lg"
+          className="h-12 w-full text-[15px]"
+          render={<Link href={USER_ROUTES.EXPENSE_NEW_FOR_VEHICLE(assetId)} />}
+        >
+          <Plus className="size-5" />
+          Other vehicle expense
+        </Button>
+      )}
+    </div>
+  );
+}
 
 function ServiceHistory({ assetId }: { assetId: number }) {
   const { data, isLoading, isError } = useMyServiceRecords(assetId);
@@ -192,6 +241,14 @@ export function MyVehicleContent() {
 
         {asset.acknowledgedAt ? <MyOdometerForm asset={asset} /> : null}
 
+        <Section title="Claim vehicle work" icon={Wrench}>
+          <p className="-mt-1 px-1 text-[13px] text-muted-foreground">
+            Paid for an oil change, tyres, fuel or other work? Claim it here. Once approved it&apos;s added to this
+            vehicle&apos;s history.
+          </p>
+          <VehicleWork assetId={asset.assetId} disabled={!asset.acknowledgedAt} />
+        </Section>
+
         <Section title="Coming up" icon={CalendarClock}>
           {summary.isLoading ? (
             <Skeleton className="h-24 rounded-[14px]" />
@@ -250,15 +307,6 @@ export function MyVehicleContent() {
               ))}
             </div>
           )}
-          <Button
-            variant="outline"
-            size="lg"
-            className="h-12 w-full text-[15px]"
-            render={<Link href={USER_ROUTES.EXPENSE_NEW} />}
-          >
-            <Plus className="size-5" />
-            New expense
-          </Button>
         </Section>
 
         <Section title="Service history" icon={Wrench}>

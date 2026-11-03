@@ -155,6 +155,25 @@ export interface VehicleDropdownOption {
   odometerKm: number | null;
 }
 
+/** A vehicle job (oil change…) an employee can claim, and the category the claim goes under. */
+export interface VehicleWorkOption {
+  serviceTypeId: number;
+  serviceTypeName: string;
+  categoryId: number;
+  subCategoryId: number;
+  subSubCategoryId: number | null;
+  /** "Vehicle › Oil Change" */
+  categoryPath: string;
+}
+
+/** New claim pre-filled from a link (e.g. "Oil change" on My vehicle). */
+export interface ClaimDefaults {
+  assetId?: number;
+  categoryId?: number;
+  subCategoryId?: number;
+  subSubCategoryId?: number;
+}
+
 export interface WhomDropdownOption {
   id: number;
   empName: string;

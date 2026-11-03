@@ -64,6 +64,7 @@ export const queryKeys = {
     paymentMethods: ['dropdowns', 'payment-methods'] as const,
     whom: ['dropdowns', 'whom'] as const,
     myVehicles: ['dropdowns', 'my-vehicles'] as const,
+    vehicleWork: ['dropdowns', 'vehicle-work'] as const,
     vehicles: ['dropdowns', 'vehicles'] as const,
     countries: ['dropdowns', 'countries'] as const,
   },
