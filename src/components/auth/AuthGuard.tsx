@@ -45,6 +45,7 @@ export function AuthGuard({ portal, children }: AuthGuardProps) {
       }
 
       try {
+        console.log("test")
         // Restore the Redux session from the verified profile: auth state is
         // not persisted, so after a reload only the stored token remains.
         const user =
