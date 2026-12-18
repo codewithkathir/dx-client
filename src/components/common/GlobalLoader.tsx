@@ -11,7 +11,7 @@ import { useAppSelector } from '@/store/hooks';
 const LOADER_FADE_MS = 200;
 
 export function GlobalLoader() {
-  console.log("test")
+  console.log("test 1")
   const isLoading = useAppSelector(selectIsGlobalLoading);
   const mounted = useIsClient();
   const [visible, setVisible] = useState(false);
